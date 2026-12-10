@@ -1,0 +1,85 @@
+PvZ2 国际版资源与存档修改器 3.1
+
+解压 ZIP 后启动 PvzAssetEditor.exe。ASTC 纹理使用同目录的 astcenc-sse2.exe，许可证见 astcenc-LICENSE.txt。
+可拖入一个资源文件、封包或解包工程。保存时使用新文件名。
+
+OBB / RSB
+
+1. 在「OBB / RSB 封包」选择国际版的 .obb 或 .rsb，点「解包」，选择工程的上级目录。
+2. 进入工程的 groups 文件夹。每个子组按原名称和编号独立存放。PTX 旁会生成 .ptx.json 元数据。
+3. 用其它标签页修改资源并另存。备份工程内的原文件，再将修改后的文件放回原路径。
+   也可在已有子组中增删资源。新增 PTX 须附带同名 .ptx.json。备份放到 groups 以外。
+4. 保留 .rsb-index 文件夹。点「重新封包」，输出新的 OBB 或 RSB。
+
+封包支持国际版原始 RSB v4、RSG v4 和 16 字节纹理目录。以 13.0.1（1042）为实测样本。
+重封包会重算资源索引、受影响的 RSG 子组以及 PTX 目录，并同步 __MANIFESTGROUP__ 中的
+PROPERTIES\RESOURCES.RTON 和 RESOURCES.NEWTON。已有资源保留原 ID 和 slot，新资源从
+原 slot_count 往后分配。支持在已有子组增删 RTON、PAM、PTX、BNK、WEM、TXT、TTF、XML
+和 POPFX。自动纳入新增文件时会跳过 .edited 资源副本以及 PNG、JSON 等编辑产物。
+
+新增资源的 ID 按路径和类型生成，游戏配置或 PAM 需要引用对应 ID。复合组结构沿用原包。
+可编辑 RESOURCES.RTON 中的逻辑定义，重封包会用它同步 NEWTON。已有内容未改时，
+原样封包可保留原包字节。对所给 13.0.1 官方样本，工程约需 6 GB，输出包另需约 1 GB。
+
+RTON 互转与存档
+
+选择「RTON → JSON」或「JSON → RTON」，选文件或选目录，确认输出路径后点「开始转换」。
+选目录会递归转换，并保留子目录。遇到已有同名输出会跳过，进度和错误会显示在日志中。
+可用文本编辑器修改导出的 JSON，再在「JSON → RTON」中转换回明文 RTON v1。
+qq.dat、pp.dat 等 RTON 存档会导出为 .dat.json，转回来时恢复 .dat 扩展名。
+
+存档格式核对
+
+13.0.1 的 libPVZ2.so 包含 pp.dat、No_Backup/、snapshot1.dat、snapshot2.dat 和 PlayerInfo。
+pp.dat 字符串位于 ELF 虚拟地址 0x0083092B。代码在 0x01CBE8A8 和 0x01D1FAD8 处引用它，
+相邻代码也引用 snapshot1.dat 和 snapshot2.dat。PlayerInfo 和 PlayerInfoLocalSaveData 的
+字符串地址分别为 0x0083BF7C、0x008BB680。本样本中未找到 qq.dat 字符串。
+
+明文 RTON v1 使用 RTON 标记和小端版本号 1。根对象包含带类型标签的键值对，以 FF 结束，
+最后有 DONE 标记。DAT 使用同一结构。公开的国际版 13.5.1 资料将 pp.dat 的玩家数据称为
+PlayerInfo，其中 p 和 plis 分别记录植物 ID 和植物进度。字段以你自己的存档结构为准。
+贴吧原帖 11232697237 本次未能读取。工作区未找到真实 qq.dat，文件名兼容和 DAT 读写用
+合成存档验证。实际存档字段以及修改后进入游戏的行为仍需用你的存档确认。
+
+公开资料
+https://github.com/apples1949/PvZ2ModdingGuide/blob/master/document/chinese.md
+https://github.com/honestlyBroke/pvz2-save-unlocker
+
+PTX 纹理
+
+从解包工程打开 PTX 会读取旁边的 .ptx.json。独立纹理可手动设置原宽、高、格式和行距。
+格式 0 为 RGBA8888，国际版格式 147 为 ETC1 加每像素 8 位 Alpha。工具也保留中文版
+调色板 Alpha 和 ASTC 160/161/162 支持。可预览、导出 PNG、用同尺寸 PNG 替换，或直接
+从独立 PNG 编码 PTX。直接编码读取 PNG 宽高，并输出 PTX 和配套 .ptx.json。
+国际版 OBB 接受 0 和 147 A8，回包时按 .ptx.json 更新目录。
+
+「从图集还原切图」读取 RESOURCES.RTON 中的 parent、ax、ay、aw、ah，把图集裁为独立 PNG，
+并在 atlas.json 里保留资源 ID、裁切框和绘制偏移 x、y。解包工程自动寻找资源清单，独立 PTX
+可选择 RTON 或解码后的 JSON。「用切图合成 PTX」将同尺寸 PNG 放回原图集位置。
+如需在包内应用新的裁切定义，可把 atlas.json 同时保存为 <纹理名>.ptx.atlas.json 并放在
+对应 PTX 旁。回包时按其中的 sprites 条目新增或更新对应切图定义，原图集或切图 ID 可在清单中查找。
+
+BNK 声音库
+
+选择媒体 ID 后可导出内嵌 WEM 或替换。国际版 Wwise v140 支持编辑 DIDX 和 DATA。
+替换 WEM 需要与原文件的编码、声道数和采样率一致。重封包时会按媒体 ID 和原大小同步
+关联 v140 BNK 中的内存音源大小。若同一 ID 在多个库中有副本，大小变更需同步所有副本。
+流式预取片段、独立 WEM 和音乐裁切点需要按各自的结构处理。现有 v88 和 v112 功能保留。
+https://github.com/bnnm/wwiser/blob/master/wwiser/parser/wparser.py#L158
+
+PAM 时间轴
+
+支持 PAM v6。打开后可编辑 JSON 再另存 PAM，也可导出 .pam.json 后用文本编辑器修改。
+「编辑关键帧」可按主时间轴或子动画选择帧、预览播放，编辑位置、仿射矩阵、RGBA 和帧标签。
+应用关键帧会将属性保留到该层下一个关键帧。点击「返回 PAM」后另存 PAM。
+
+「导出 XFL 工程」生成 .xfl、DOMDocument.xml、LIBRARY 和 PAM.source.json。打开 OBB 工程里的
+PAM 时可按图片 ID 自动填入图集切片。若找不到某张切图，导出状态计数中会显示占位数量。
+可打开 .xfl 编辑工程，随后在本工具中点「导入 XFL 工程」，再另存 PAM。需保留 PAM.source.json
+以及同一工程中的库符号。XFL 往返适用于本工具导出的工程，可编辑原帧数范围内的普通关键帧、
+实例位置、二维仿射、RGBA 乘数和帧标签。帧命令和停止标记由 PAM.source.json 按原帧位置恢复。
+PAM 引用图像资源，改动 XFL 位图后可用纹理功能处理实际 PTX。独立预览的混合和嵌套动画效果
+以游戏为准。Adobe Animate 和修改后的 OBB 尚未进行应用内测试。
+
+坐标字段用 twips，1/20 像素。帧操作的 flags 使用位标志，1 为 remove，2 为 add，4 为 move，
+8 为 label，16 为 stop，32 为 commands。新增帧操作时需同步设置相应标志位。
