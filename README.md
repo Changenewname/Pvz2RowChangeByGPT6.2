@@ -115,7 +115,7 @@ XFL 回导适用于本工具导出的工程。`PAM.source.json` 用来恢复原�
 <details>
 <summary>国际版存档格式核对</summary>
 
-13.0.1 的 ARM64 `libPVZ2.so` 包含 `pp.dat`、`No_Backup/`、`snapshot1.dat`、`snapshot2.dat` 和 `PlayerInfo`。`pp.dat` 字符串的 ELF 虚拟地址为 `0x0083092B`，代码引用位于 `0x01CBE8A8` 和 `0x01D1FAD8`。`PlayerInfo` 与 `PlayerInfoLocalSaveData` 的字符串地址分别为 `0x0083BF7C` 和 `0x008BB680`。这份 SO 搜索到的文件名为 `pp.dat`。贴吧帖号 `11232697237` 的正文未取得，未用于格式判断。
+13.0.1 的 ARM64 `libPVZ2.so` 包含 `pp.dat`、`No_Backup/`、`snapshot1.dat`、`snapshot2.dat` 和 `PlayerInfo`。`pp.dat` 字符串的 ELF 虚拟地址为 `0x0083092B`，代码引用位于 `0x01CBE8A8` 和 `0x01D1FAD8`。`PlayerInfo` 与 `PlayerInfoLocalSaveData` 的字符串地址分别为 `0x0083BF7C` 和 `0x008BB680`。这份 SO 搜索到的文件名为 `pp.dat`。
 
 明文 DAT 与 RTON v1 使用同一结构。开头为 `RTON` 和小端版本号 `1`，根对象以 `FF` 结束，末尾有 `DONE`。公开的国际版 13.5.1 样本资料在 `PlayerInfo` 内将 `p` 用于记录植物 ID，将 `plis` 用于植物成长数据。编辑时按手头存档的字段和类型操作。 [公开存档格式说明](https://github.com/honestlyBroke/pvz2-save-unlocker)
 
